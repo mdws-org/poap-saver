@@ -276,6 +276,17 @@ function json(status, obj, extra) {
     });
 }
 
+/* Events the corpus holds and this Worker does not serve, each at the request
+ * of a person the event names. The ids are the WITHHELD secret, a
+ * comma-separated list set with `wrangler secret put WITHHELD`; they are kept
+ * out of this repository because listing them here would point at them. The
+ * check runs before any read, so it also covers a copy an edge cached earlier
+ * and the IPFS fallback in corpusCached, which the store cannot recall. */
+const WITHHELD_BODY = { error: 'this event is not served, at the request of a person it names' };
+function isWithheld(env, eventId) {
+    return eventId !== '' && String(env.WITHHELD || '').split(',').some((id) => id.trim() === eventId);
+}
+
 async function usage(env) {
     const o = await env.MIRROR.get('_usage');
     if (!o) return { bytes: 0, objects: 0 };
@@ -396,6 +407,7 @@ export default {
                 return json(503, { error: 'corpus tier not configured' });
             }
             const eventId = anim[1];
+            if (isWithheld(env, eventId)) return json(404, WITHHELD_BODY);
             for (const [ext, ct] of [['mp4', 'video/mp4'], ['webp', 'image/webp']]) {
                 const res = await corpusCached(env, ctx,
                     'anim/' + eventId + '.' + ext, ct);
@@ -425,6 +437,7 @@ export default {
                 return json(503, { error: 'corpus tier not configured' });
             }
             const eventId = corp[2];
+            if (isWithheld(env, eventId)) return json(404, WITHHELD_BODY);
 
             if (corp[1] === 'meta') {
                 const res = await corpusCached(env, ctx,
