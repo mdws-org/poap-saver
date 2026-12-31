@@ -1,3 +1,5 @@
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mdws-org/poap-saver/badge)](https://scorecard.dev/viewer/?uri=github.com/mdws-org/poap-saver)
+
 # poap-saver
 
 Save the metadata and artwork your POAP badges point at, before it disappears.
